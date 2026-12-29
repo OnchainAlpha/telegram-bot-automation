@@ -42,6 +42,6 @@ Run `node --test model.test.cjs` with Node.js 22 from this folder. Each input is
 
 ## Go further
 
-[Browse all Onchain Bureau and Wirebrain demos](https://github.com/OnchainAlpha/onchain-bureau-demos)
+[Browse all Onchain Bureau and Wirebrain demos](https://github.com/OnchainAlpha/onchain-bureau-demos) · [Wirebrain](https://wirebrain.onchainbureau.com/)
 
 Explore [Wirebrain campaign playbooks](https://wirebrain.onchainbureau.com/campaigns.html) or visit [Onchain Bureau](https://onchainbureau.com/).
