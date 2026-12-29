@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Test Telegram bot automation rules offline. Edit keyword lists and preview how a bot handles commands, opt-outs, introduction requests and community referrals." />
+    <title>Telegram bot automation sandbox | Wirebrain</title>
+    <link rel="stylesheet" href="demo.css" />
+    <script src="model.js"></script>
+    <style>
+      body { --accent: #c3adff; }
+      .choice { flex-wrap: wrap; }
+      .choice button { padding: 7px 16px; }
+      #reset { white-space: nowrap; }
+      textarea, input[type="text"] {
+        background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 7px;
+        margin-top: 6px; width: 100%; padding: 9px 12px; height: auto; font: inherit; cursor: text;
+      }
+      textarea { resize: vertical; }
+      article label:not(:first-child) { margin-top: 12px; font-size: 15px; color: var(--subtle); }
+      article:last-child { border-color: var(--accent); }
+      .number { margin: 24px 0 8px; overflow-wrap: anywhere; }
+      #reason { color: var(--accent); overflow-wrap: anywhere; }
+      .next { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
+      #action { margin-top: 7px; color: inherit; font-size: 18px; }
+      @media (max-width: 810px) {
+        .controls .choice { order: 0; }
+        .choice button { flex: 1; padding-inline: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="https://wirebrain.onchainbureau.com/">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32">
+            <rect width="16" height="16" fill="#07090B" />
+            <path fill="#F3F2ED" d="M8,2L10.25,2C11.955,2 13,3.045 13,4.75L13,6.25L11.75,7.5L14,9L14,11.25C14,12.955 12.955,14 11.25,14L8,14ZM4.75,2L6,2L6,14L4.75,14C3.045,14 2,12.955 2,11.25L2,4.75C2,3.045 3.045,2 4.75,2Z" />
+          </svg>
+          Wirebrain <span>by Onchain Bureau</span>
+        </a>
+        <span class="tag">Bot automation / Demo</span>
+      </header>
+      <h1>Where should the <em>bot</em> route this?</h1>
+      <p class="lead">Try Telegram commands and community requests in an offline sandbox. Edit the keywords and see which rule wins before you build a bot.</p>
+      <noscript>Turn on JavaScript to try the sandbox.</noscript>
+      <div class="controls">
+        <div class="choice" role="group" aria-label="Sample messages">
+          <button id="introSample">Introduction</button>
+          <button id="groupSample">Group</button>
+          <button id="mixed">Both</button>
+          <button id="start">/start</button>
+          <button id="help">/help</button>
+          <button id="stop">/stop</button>
+        </div>
+        <button id="reset">Reset rules ↺</button>
+      </div>
+      <div class="grid">
+        <article>
+          <label for="message" class="tag">Fictional message</label>
+          <textarea id="message" maxlength="400" rows="2" autocomplete="off"></textarea>
+          <label for="intro">Introduction keywords</label>
+          <input type="text" id="intro" maxlength="120" autocomplete="off" />
+          <label for="group">Community keywords</label>
+          <input type="text" id="group" maxlength="120" autocomplete="off" />
+        </article>
+        <article>
+          <div class="row"><span class="tag">Routing preview</span><span class="label">Offline</span></div>
+          <h2 class="number" id="destination"></h2>
+          <p id="reason"></p>
+          <div class="next">
+            <p class="label">Suggested response</p>
+            <p id="action"></p>
+          </div>
+        </article>
+      </div>
+      <p id="result" class="result" role="status"></p>
+      <p class="note">Use fictional text only. Separate keywords or phrases with commas. Stop requests take priority, then commands, then keyword matches. A person reviews ambiguous requests. This demo stores no chat history, registers no opt-outs and sends nothing.</p>
+    </main>
+    <footer>
+      <p>Want the rest of the code?
+        <a href="mailto:info@onchainbureau.com?subject=GitHub%20%2F%20telegram-bot-automation">Email Onchain Bureau</a>
+        or ask about joining <a href="https://t.me/web3bdhub">Web3 BD Hub</a> by referral.
+      </p>
+      <a href="https://wirebrain.onchainbureau.com/make.html">Explore the campaign builder ↗</a>
+    </footer>
+    <script>
+      const get = id => document.getElementById(id);
+      const examples = {
+        introSample: "Could someone introduce me to the team behind the workshop?",
+        groupSample: "Can I join the founders’ group?",
+        mixed: "Could I get an intro to the community lead?",
+        start: "/start", help: "/help", stop: "/stop",
+      };
+      function render() {
+        const message = get("message").value;
+        const route = routeMessage(message, { intro: get("intro").value, group: get("group").value });
+        for (const [id, text] of Object.entries(examples)) {
+          get(id).setAttribute("aria-pressed", String(message === text));
+        }
+        get("destination").textContent = route.title;
+        get("reason").textContent = route.reason;
+        get("action").textContent = route.action;
+        get("result").textContent = route.title === "Opt-out"
+          ? "Opt-out preview. Stop requests override keyword matches."
+          : route.title + " · " + route.reason + ".";
+      }
+      function resetRules() {
+        const rules = sampleRules();
+        get("intro").value = rules.intro;
+        get("group").value = rules.group;
+        render();
+      }
+      for (const [id, text] of Object.entries(examples)) {
+        get(id).onclick = () => {
+          get("message").value = text;
+          render();
+        };
+      }
+      get("reset").onclick = resetRules;
+      get("message").oninput = get("intro").oninput = get("group").oninput = render;
+      get("message").value = examples.introSample;
+      resetRules();
+    </script>
+  </body>
+</html>
